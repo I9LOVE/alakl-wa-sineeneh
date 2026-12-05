@@ -3,7 +3,7 @@ import Menu from "../../menu/menu";
 
 export default function MenuPage() {
   return (
-    <main className="min-h-screen bg-[#f7f3ea]">
+    <main className="min-h-screen bg-[#f7f2e8]" dir="rtl">
       <Navbar />
       <Menu />
     </main>

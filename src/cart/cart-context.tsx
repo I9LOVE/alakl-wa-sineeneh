@@ -10,8 +10,17 @@ import {
 
 import { products, type Product } from "./catalog";
 
+
+type SavedItem = {
+  productId: string;
+  quantity: number;
+};
+
+
 export type OrderItem = {
   productId: string;
+  name: string;
+  price: number;
   quantity: number;
 };
 
@@ -28,43 +37,43 @@ const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "alakl-wa-sineeneh-cart";
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<OrderItem[]>([]);
+  const [savedItems, setSavedItems] = useState<SavedItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Runs once, when the page opens: load the saved cart from the phone.
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem(STORAGE_KEY);
+      const savedText = localStorage.getItem(STORAGE_KEY);
 
-      if (savedCart) {
-        const parsedCart: unknown = JSON.parse(savedCart);
+      if (savedText) {
+        const parsed: unknown = JSON.parse(savedText);
 
-        if (Array.isArray(parsedCart)) {
-          const validItems = parsedCart.flatMap((item: unknown): OrderItem[] => {
-            if (typeof item !== "object" || item === null) return [];
+        if (Array.isArray(parsed)) {
+          const cleanedItems: SavedItem[] = [];
 
-            const savedItem = item as Record<string, unknown>;
-            const productId = savedItem.productId;
-            const quantity = savedItem.quantity;
+          for (const item of parsed) {
+            // Skip anything that is not a proper item
+            if (!item || typeof item.productId !== "string") continue;
+            if (!Number.isInteger(item.quantity) || item.quantity <= 0) continue;
 
-            if (
-              typeof productId !== "string" ||
-              typeof quantity !== "number" ||
-              !Number.isInteger(quantity) ||
-              quantity <= 0
-            ) {
-              return [];
+            // Look for this dish in the menu
+            const dish = products.find((p) => p.id === item.productId);
+
+            if (dish === undefined) {
+              // this dish is no longer on the menu, so skip it
+              continue;
             }
+           
+            // The dish exists, so keep only its ID and quantity
+            cleanedItems.push({
+              productId: item.productId,
+              quantity: item.quantity,
+            });
+          }
 
-            const productExists = products.some(
-              (product) => product.id === productId
-            );
+          
 
-            if (!productExists) return [];
-
-            return [{ productId, quantity }];
-          });
-
-          setCart(validItems);
+          setSavedItems(cleanedItems);
         }
       }
     } catch (error) {
@@ -74,64 +83,88 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setIsLoaded(true);
   }, []);
 
-  // Save the cart whenever it changes.
+  // Save the cart on the phone every time it changes.
   useEffect(() => {
     if (!isLoaded) return;
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedItems));
     } catch (error) {
       console.error("Failed to save cart:", error);
     }
-  }, [cart, isLoaded]);
+  }, [savedItems, isLoaded]);
 
+  // Add or remove a dish. amount = 1 adds one, amount = -1 removes one.
   function updateQuantity(product: Product, amount: number) {
-    setCart((currentCart) => {
-      const existingItem = currentCart.find(
-        (item) => item.productId === product.id
-      );
+    setSavedItems((oldItems) => {
+      const newItems: SavedItem[] = [];
+      let wasAlreadyInCart = false;
 
-      if (!existingItem) {
-        if (amount <= 0) return currentCart;
+      for (const item of oldItems) {
+        if (item.productId === product.id) {
+          wasAlreadyInCart = true;
+          const newQuantity = item.quantity + amount;
 
-        return [
-          ...currentCart,
-          {
-            productId: product.id,
-            quantity: amount,
-          },
-        ];
+          // Only keep it if there is at least 1 left
+          if (newQuantity > 0) {
+            newItems.push({ productId: item.productId, quantity: newQuantity });
+          }
+        } else {
+          // A different dish, keep it as it is
+          newItems.push(item);
+        }
       }
 
-      return currentCart
-        .map((item) =>
-          item.productId === product.id
-            ? { ...item, quantity: item.quantity + amount }
-            : item
-        )
-        .filter((item) => item.quantity > 0);
+      // Not in the cart yet, and we are adding it
+      if (wasAlreadyInCart === false && amount > 0) {
+        newItems.push({ productId: product.id, quantity: amount });
+      }
+
+      return newItems;
     });
   }
 
-  const cartCount = cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
+  // Empty the cart
+  function clearCart() {
+    setSavedItems([]);
+  }
 
-  const cartTotal = cart.reduce((total, item) => {
-    const product = products.find(
-      (candidate) => candidate.id === item.productId
-    );
+  // Build the list the rest of the website uses,
+  // with the name and price taken from the menu right now.
+  const cart: OrderItem[] = [];
+  for (const item of savedItems) {
+    const dish = products.find((p) => p.id === item.productId);
 
-    return product ? total + product.price * item.quantity : total;
-  }, 0);
+    if (dish === undefined) {
+      continue;
+    }
+
+    cart.push({
+      productId: dish.id,
+      name: dish.name,
+      price: dish.price,
+      quantity: item.quantity,
+    });
+  }
+
+  // Count all the items
+  let cartCount = 0;
+  for (const item of cart) {
+    cartCount = cartCount + item.quantity;
+  }
+
+  // Add up the total price
+  let cartTotal = 0;
+  for (const item of cart) {
+    cartTotal = cartTotal + item.price * item.quantity;
+  }
 
   const value: CartContextValue = {
-    cart,
-    cartCount,
-    cartTotal,
-    updateQuantity,
-    clearCart: () => setCart([]),
+    cart: cart,
+    cartCount: cartCount,
+    cartTotal: cartTotal,
+    updateQuantity: updateQuantity,
+    clearCart: clearCart,
   };
 
   return (
@@ -141,11 +174,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 }
 
+
 export function useCart() {
   const context = useContext(CartContext);
 
-  if (!context) {
-    throw new Error("useCart must be used within a CartProvider");
+  if (context === null) {
+    throw new Error("useCart must be used inside a CartProvider");
   }
 
   return context;

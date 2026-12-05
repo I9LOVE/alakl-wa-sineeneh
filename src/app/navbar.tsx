@@ -5,58 +5,50 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export default function Navbar() {
-  // The page the customer is on right now, like "/" or "/menu"
   const currentPage = usePathname();
 
-  // Gives a menu link its style. The current page gets a white underline.
   function getLinkStyle(path: string) {
-    const baseStyle = "border-b-2 px-2 py-2 transition duration-200";
+    const baseStyle = "relative px-2 py-2 text-sm font-bold transition-colors duration-200 sm:text-[15px]";
 
     if (currentPage === path) {
-      return baseStyle + " border-white text-white";
+      return baseStyle + " text-[#24170f] after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-[#a6462a]";
     }
 
-    return baseStyle + " border-transparent text-stone-300 hover:text-white";
+    return baseStyle + " text-[#75685d] hover:text-[#24170f]";
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#111111]">
-      <nav
-        aria-label="Main Navigation"
-        className="mx-auto grid w-full grid-cols-3 items-center gap-2 px-4 py-3 text-white sm:px-6"
-      >
-        {/* Logo */}
-        <div className="flex items-center justify-start">
-          <Link
-            href="/"
-            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white/5 transition hover:bg-white/10 sm:h-10 sm:w-10"
-          >
-            <Image
-              src="/Messenger_creation_ACB7DC2C-7AB6-4CBB-817C-DE6ACAA416C2.webp"
-              alt="شعار الأكل وسنينه"
-              width={40}
-              height={40}
-              className="h-full w-full object-cover"
-            />
+    <header className="sticky top-0 z-50 border-b border-[#24170f]/[0.07] bg-[#f7f2e8]/92 text-[#24170f] backdrop-blur-xl">
+      <nav aria-label="التنقل الرئيسي" className="mx-auto grid h-[72px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8 lg:px-12">
+        <div className="flex items-center">
+          <Link href="/" aria-label="الصفحة الرئيسية" className="group flex items-center gap-2.5">
+            <span className="flex h-11 w-11 overflow-hidden rounded-full border border-[#24170f]/10 bg-white shadow-sm transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-[1.03]">
+              <Image
+                src="/Messenger_creation_ACB7DC2C-7AB6-4CBB-817C-DE6ACAA416C2.webp"
+                alt="شعار الأكل وسنينه"
+                width={44}
+                height={44}
+                className="h-full w-full object-cover"
+              />
+            </span>
+            <span className="hidden text-sm font-black leading-5 sm:block">
+              الأكل<br />وسنينه
+            </span>
           </Link>
         </div>
 
-        {/* Menu links */}
-        <ul className="flex items-center justify-center gap-4 text-sm font-medium sm:gap-8 sm:text-base">
-          <li>
-            <Link href="/" className={getLinkStyle("/")}>
-              الرئيسية
-            </Link>
-          </li>
-          <li>
-            <Link href="/menu" className={getLinkStyle("/menu")}>
-              القائمة
-            </Link>
-          </li>
+        <ul className="flex items-center gap-3 sm:gap-7">
+          <li><Link href="/" className={getLinkStyle("/")}>الرئيسية</Link></li>
+          <li><Link href="/menu" className={getLinkStyle("/menu")}>القائمة</Link></li>
         </ul>
 
-        {/* Empty space on the right, so the menu links stay in the center */}
-        <div />
+        <div className="flex justify-end">
+          {currentPage !== "/checkout" && (
+            <Link href="/menu" className="flex h-10 items-center rounded-full border border-[#24170f]/10 bg-white px-4 text-sm font-bold shadow-sm hover:-translate-y-0.5 hover:border-[#a6462a]/25 hover:shadow-md">
+              اطلب أكل
+            </Link>
+          )}
+        </div>
       </nav>
     </header>
   );

@@ -103,7 +103,7 @@ export default function CheckoutPage() {
 
       <div className="checkout-shell mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         <div className="mb-6">
-          <Link href="/menu" className="text-sm font-bold text-blue-700 hover:text-blue-900">
+          <Link href="/menu" className="text-sm font-bold text-[#a6462a] hover:text-[#84351f]">
             → العودة إلى قائمة الطعام
           </Link>
           <h1 className="mt-3 text-3xl font-black">إتمام الطلب</h1>
@@ -115,7 +115,7 @@ export default function CheckoutPage() {
             <p className="mt-2 text-stone-500">أضف بعض الأكلات إلى السلة قبل إتمام الطلب.</p>
             <Link
               href="/menu"
-              className="mt-5 inline-flex rounded-xl bg-[#111111] px-5 py-3 font-bold text-white hover:bg-blue-700"
+              className="mt-5 inline-flex rounded-xl bg-[#a6462a] px-5 py-3 font-bold text-white hover:-translate-y-0.5 hover:bg-[#84351f]"
             >
               تصفح قائمة الطعام
             </Link>
@@ -179,7 +179,7 @@ export default function CheckoutPage() {
                   <fieldset>
                     <legend className="sr-only">اختر طريقة الاستلام</legend>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className={`cursor-pointer rounded-xl border p-4 ${fulfillment === "delivery" ? "border-blue-600 bg-blue-50" : "border-stone-300"}`}>
+                      <label className={`cursor-pointer rounded-xl border p-4 ${fulfillment === "delivery" ? "border-[#a6462a] bg-[#f8eee7]" : "border-stone-300"}`}>
                         <input
                           type="radio"
                           name="fulfillment"
@@ -190,7 +190,7 @@ export default function CheckoutPage() {
                         />
                         توصيل للعنوان
                       </label>
-                      <label className={`cursor-pointer rounded-xl border p-4 ${fulfillment === "pickup" ? "border-blue-600 bg-blue-50" : "border-stone-300"}`}>
+                      <label className={`cursor-pointer rounded-xl border p-4 ${fulfillment === "pickup" ? "border-[#a6462a] bg-[#f8eee7]" : "border-stone-300"}`}>
                         <input
                           type="radio"
                           name="fulfillment"

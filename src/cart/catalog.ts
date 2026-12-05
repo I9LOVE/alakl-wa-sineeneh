@@ -17,7 +17,7 @@ export const products: Product[] = [
   {
     id: "2",
     name: "ملوخية",
-    price: 60,
+    price: 80,
     image: "/molkia.png",
     description: "ملوخية مصرية طازجة",
   },
